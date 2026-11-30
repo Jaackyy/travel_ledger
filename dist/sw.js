@@ -1,4 +1,4 @@
-const CACHE="trip-ledger-pwa-v1.0.0";
+const CACHE="travel-ledger-pwa-v1.0.0";
 const ASSETS=["./","index.html","styles.css?v=1.0.0","app.js?v=1.0.0","ui.js?v=1.0.0","STKaiti.woff2?v=1.0.0","manifest.webmanifest?v=1.0.0","icons/icon.svg","icons/apple-touch-icon.png?v=1.0.0","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));

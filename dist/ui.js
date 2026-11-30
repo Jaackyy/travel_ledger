@@ -21,8 +21,8 @@
     });
   }
 
-  const tripDate = document.getElementById("date");
-  if (tripDate.value && !["2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05"].includes(tripDate.value)) tripDate.value = "";
+  const travelDate = document.getElementById("date");
+  if (travelDate.value && !["2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05"].includes(travelDate.value)) travelDate.value = "";
 
   document.querySelectorAll(".custom-select").forEach((select) => {
     const input = document.getElementById(select.dataset.select);

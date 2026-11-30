@@ -21,10 +21,12 @@
 
 ## 数据安全与兼容性
 
-- 账目仅保存在浏览器 `localStorage`，键名为 `trip-ledger-v1`。
+- 账目仅保存在浏览器 `localStorage`，主键名为 `travel-ledger-v1`。
+- `trip-ledger-v1` 仅作为旧版本数据迁移与回退兼容键保留，不得移除。
 - 不得在没有完整数据迁移逻辑的情况下修改键名、清空数据或改变已有记录结构。
 - 程序更新不得覆盖、重置或上传用户账目。
-- 备份继续使用 JSON，根格式标识为 `trip-ledger-backup`，格式版本为 `1`。
+- 备份继续使用 JSON，新根格式标识为 `travel-ledger-backup`，格式版本为 `1`。
+- 导入必须继续接受旧根格式标识 `trip-ledger-backup`。
 - 导入必须继续兼容所有既有的 v1 备份。
 - 导出文件名格式为 `记账备份_YYYYMMDD_HHMM.json`，时间固定使用 `Asia/Shanghai`。
 - 不添加服务器端账目同步，除非用户明确要求并确认隐私方案。
