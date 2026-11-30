@@ -1,5 +1,5 @@
-const CACHE="trip-ledger-pwa-v102";
-const ASSETS=["./","index.html","styles.css?v=102","app.js?v=102","ui.js?v=102","STKaiti.woff2?v=102","manifest.webmanifest","icon.svg"];
+const CACHE="trip-ledger-pwa-v103";
+const ASSETS=["./","index.html","styles.css?v=103","app.js?v=103","ui.js?v=103","STKaiti.woff2?v=102","manifest.webmanifest","icons/icon.svg","icons/apple-touch-icon.png?v=103","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
 self.addEventListener("fetch",event=>{if(event.request.method!=="GET")return;event.respondWith((async()=>{const cached=await caches.match(event.request,{ignoreSearch:true});if(cached)return cached;try{const response=await fetch(event.request);if(response&&response.ok){const cache=await caches.open(CACHE);cache.put(event.request,response.clone())}return response}catch{return event.request.mode==="navigate"?(await caches.match("index.html"))||Response.error():Response.error()}})())});
