@@ -135,7 +135,9 @@
     const listRect = expenseList.getBoundingClientRect();
     if (lastY < listRect.top + 44) expenseList.scrollTop -= 9;
     if (lastY > listRect.bottom - 44) expenseList.scrollTop += 9;
-    const candidates = [...expenseList.querySelectorAll(".item")].filter((item) => item !== gestureItem);
+    const items = [...expenseList.querySelectorAll(".item")];
+    const sourceIndex = items.indexOf(gestureItem);
+    const candidates = items.filter((item) => item !== gestureItem);
     const nearest = candidates.reduce((best, item) => {
       const rect = item.getBoundingClientRect();
       const distance = Math.abs(lastY - (rect.top + rect.height / 2));
@@ -143,8 +145,13 @@
     }, null);
     clearDropTarget();
     if (nearest) {
-      dragTarget = nearest.item;
       dropAfter = lastY > nearest.rect.top + nearest.rect.height / 2;
+      const targetIndex = items.indexOf(nearest.item);
+      const keepsOriginalPosition =
+        (targetIndex === sourceIndex - 1 && dropAfter) ||
+        (targetIndex === sourceIndex + 1 && !dropAfter);
+      if (keepsOriginalPosition) return;
+      dragTarget = nearest.item;
       const lineY = dropAfter ? nearest.rect.bottom + 4 : nearest.rect.top - 4;
       dropIndicator.style.left = `${nearest.rect.left + 12}px`;
       dropIndicator.style.top = `${lineY - 1}px`;
