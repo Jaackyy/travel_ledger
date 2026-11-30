@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="记账器">
+  <title>记账器</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css?v=101">
+</head>
+<body>
+<main class="app">
+  <section class="screen active" id="ledger">
+    <header><p id="today"></p><h1>记账</h1></header>
+    <div class="currencies">
+      <label class="money krw"><span><b>韩币</b><small>KRW</small></span><em>₩ <input id="krw" type="text" inputmode="numeric"></em></label>
+      <label class="money cny"><span><b>人民币</b><small>CNY</small></span><em>¥ <input id="cny" type="text" inputmode="decimal"></em></label>
+    </div>
+    <form class="form">
+      <label><b>日期</b><span class="control-slot date-slot custom-select" data-select="date"><input id="date" type="hidden" value=""><button class="select-trigger" type="button" aria-label="日期"><span></span><i></i></button><span class="select-menu date-options"><button type="button" data-value="2026-12-29" data-label="12/29">12/29</button><button type="button" data-value="2026-12-30" data-label="12/30">12/30</button><button type="button" data-value="2026-12-31" data-label="12/31">12/31</button><button type="button" data-value="2027-01-01" data-label="1/1">1/1</button><button type="button" data-value="2027-01-02" data-label="1/2">1/2</button><button type="button" data-value="2027-01-03" data-label="1/3">1/3</button><button type="button" data-value="2027-01-04" data-label="1/4">1/4</button><button type="button" data-value="2027-01-05" data-label="1/5">1/5</button></span></span></label>
+      <label><b>分类</b><span class="control-slot custom-select" data-select="category"><input id="category" type="hidden"><button class="select-trigger" type="button"><span></span><i></i></button><span class="select-menu"><button type="button" data-value="餐饮">餐饮</button><button type="button" data-value="交通">交通</button><button type="button" data-value="娱乐">娱乐</button><button type="button" data-value="购物">购物</button><button type="button" data-value="机票">机票</button><button type="button" data-value="酒店">酒店</button><button type="button" data-value="其他">其他</button></span></span></label>
+      <label><b>承担</b><span class="control-slot custom-select" data-select="payer"><input id="payer" type="hidden"><button class="select-trigger" type="button"><span></span><i></i></button><span class="select-menu"><button type="button" data-value="黄思杰">黄思杰</button><button type="button" data-value="夏念顺">夏念顺</button><button type="button" data-value="平摊">平摊</button></span></span></label>
+      <label><b>备注</b><input class="note-input" id="note" type="text" placeholder="选填" maxlength="64" autocomplete="off"></label>
+    </form>
+    <p class="error" id="error"></p>
+    <button class="save" id="save">记录</button>
+    <div class="table-card"><table><thead><tr><th></th><th>个人</th><th>平摊</th><th>总计</th></tr></thead><tbody id="summary"></tbody></table></div>
+  </section>
+  <section class="screen" id="expenses">
+    <div class="section-head"><div><h2>开销</h2></div><span class="expense-date-filter custom-select" data-select="expense-date-filter"><input id="expense-date-filter" type="hidden" value="ALL"><button class="select-trigger" type="button" aria-label="按日期筛选"><span></span><i></i></button><span class="select-menu"><button type="button" data-value="ALL" data-label="全部">全部日期</button><button type="button" data-value="2026-12-29" data-label="12/29">12/29</button><button type="button" data-value="2026-12-30" data-label="12/30">12/30</button><button type="button" data-value="2026-12-31" data-label="12/31">12/31</button><button type="button" data-value="2027-01-01" data-label="1/1">1/1</button><button type="button" data-value="2027-01-02" data-label="1/2">1/2</button><button type="button" data-value="2027-01-03" data-label="1/3">1/3</button><button type="button" data-value="2027-01-04" data-label="1/4">1/4</button><button type="button" data-value="2027-01-05" data-label="1/5">1/5</button></span></span><span class="expense-currency-select custom-select" data-select="expense-currency-filter"><input id="expense-currency-filter" type="hidden" value="ALL"><button class="select-trigger" type="button" aria-label="按币种筛选"><span></span><i></i></button><span class="select-menu"><button type="button" data-value="ALL" data-label="全部">全部</button><button type="button" data-value="KRW" data-label="韩币">韩币</button><button type="button" data-value="CNY" data-label="人民币">人民币</button></span></span><button class="restore-expenses" id="restore-expenses" type="button">复原</button><button class="clear-expenses" id="clear-expenses" type="button">清空</button><span id="count">0 笔</span></div>
+    <div class="list" id="list"></div><div class="empty" id="empty">还没有记录</div>
+  </section>
+  <section class="screen" id="stats">
+    <div class="stats-head"><h2>统计</h2><div class="currency-toggle"><button class="active" type="button" data-stats-currency="KRW">韩币</button><button type="button" data-stats-currency="CNY">人民币</button></div><div class="backup-actions"><button id="export-data" type="button">导出</button><button id="import-data" type="button">导入</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></div>
+    <div class="stats-scroll">
+      <div class="overview-grid"><article><span id="stats-total-label">支出</span><strong id="stats-selected-total">¥ 0.00</strong></article><article><span>记录</span><strong id="stats-count">0</strong></article></div>
+      <div class="split-charts"><section class="chart-card category-card"><div class="chart-title"><h3>分类占比</h3></div><div class="category-visual"><div class="donut" id="category-donut"><div class="donut-center"><strong id="donut-total">0.00</strong></div></div><div class="chart-legend" id="category-legend"></div></div></section><section class="chart-card record-card"><div class="chart-title"><h3>分类开销</h3></div><div class="record-chart" id="record-chart"></div></section></div>
+      <section class="chart-card daily-card"><div class="chart-title"><h3>每日开销</h3></div><div class="trend-chart" id="daily-trend"></div></section>
+      <section class="chart-card cumulative-card"><div class="chart-title"><h3>累计开销</h3></div><div class="cumulative-chart" id="cumulative-chart"></div></section>
+      <section class="chart-card insights-card"><div class="chart-title"><h3>分别开销</h3></div><div class="insights-list" id="stats-insights"></div></section>
+    </div>
+  </section>
+  <nav><button class="active" data-target="ledger">记账</button><button data-target="expenses">开销</button><button data-target="stats">统计</button></nav>
+</main>
+<div class="toast" id="toast"></div>
+<script src="app.js?v=101" defer></script>
+<script src="ui.js?v=101" defer></script>
+</body></html>

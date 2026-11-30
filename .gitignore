@@ -1,0 +1,7 @@
+.openai/
+local-iphone/
+旅记备份-*.json
+*.mobileconfig
+*.pfx
+*.cer
+
