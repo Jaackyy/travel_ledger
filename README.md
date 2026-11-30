@@ -10,6 +10,7 @@
 ├─ dist/                        # 可直接部署的完整网页程序
 ├─ .gitattributes               # 文本与二进制文件规则
 ├─ .gitignore                   # 本地隐私文件排除规则
+├─ AGENTS.md                    # Codex 长期维护规则
 └─ README.md                    # 项目说明
 ```
 
