@@ -1,4 +1,4 @@
-@font-face{font-family:"TripKai";src:url("STKaiti.ttf?v=53") format("truetype");font-display:swap;font-style:normal;font-weight:400 700}
+@font-face{font-family:"TripKai";src:url("STKaiti.woff2?v=102") format("woff2");font-display:swap;font-style:normal;font-weight:400 700}
 :root{font-family:"TripKai","STKaiti","华文楷体","KaiTi","楷体",serif;color:#15171b;background:#f5f6f8;--red:#f05e52;--blue:#466cf0;--line:#e2e6ec}
 *{box-sizing:border-box;box-shadow:none!important}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f5f6f8;overscroll-behavior:none}body{position:fixed;inset:0}button,input,select{font:inherit}button{cursor:pointer}
 .app{position:relative;width:min(100%,560px);height:100dvh;margin:auto;overflow:hidden;background:#f5f6f8;box-shadow:0 0 42px #1f28371a}
