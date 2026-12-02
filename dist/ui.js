@@ -13,6 +13,7 @@
   }
   noteInput.resizeToContent = resizeNote;
   noteInput.addEventListener("input", resizeNote);
+  document.fonts?.addEventListener("loadingdone", resizeNote);
   resizeNote();
 
   function closeAll(except) {
