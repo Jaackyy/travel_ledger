@@ -1,4 +1,4 @@
-const APP_VERSION="1.0.8",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
+const APP_VERSION="1.0.9",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
 let entries=load(),statsCurrency="KRW",expenseCurrency="ALL",expenseDate="ALL";
 const $=id=>document.getElementById(id),cny=$("cny"),krw=$("krw"),date=$("date"),category=$("category"),payer=$("payer");
 function shanghaiBackupStamp(d=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).filter(part=>part.type!=="literal").map(part=>[part.type,part.value]));return `${parts.year}${parts.month}${parts.day}_${parts.hour}${parts.minute}`}
@@ -89,26 +89,12 @@ if("serviceWorker" in navigator)setupAppUpdates();
 function setupAppUpdates(){
   const workers=navigator.serviceWorker;
   let registration;
-  let controller=workers.controller;
-  let refreshPending=false;
-
-  function refreshIfReady(){
-    if(!refreshPending||document.hidden)return;
-    if([cny,krw,date,category,payer,$("note")].some(field=>field.value)||$("list").querySelector(".expense-note-input"))return;
-    location.reload();
-  }
 
   function checkForUpdate(){
     if(document.hidden)return;
-    refreshIfReady();
     registration?.update().catch(()=>{});
   }
 
-  workers.addEventListener("controllerchange",()=>{
-    if(controller&&workers.controller&&controller!==workers.controller)refreshPending=true;
-    controller=workers.controller;
-    refreshIfReady();
-  });
   workers.register("sw.js",{updateViaCache:"none"}).then(async result=>{
     registration=result;
     checkForUpdate();
