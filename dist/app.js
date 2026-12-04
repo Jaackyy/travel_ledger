@@ -1,4 +1,4 @@
-const APP_VERSION="1.0.1",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
+const APP_VERSION="1.0.0",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
 let entries=load(),statsCurrency="KRW",expenseCurrency="ALL",expenseDate="ALL";
 const $=id=>document.getElementById(id),cny=$("cny"),krw=$("krw"),date=$("date"),category=$("category"),payer=$("payer");
 function shanghaiBackupStamp(d=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).filter(part=>part.type!=="literal").map(part=>[part.type,part.value]));return `${parts.year}${parts.month}${parts.day}_${parts.hour}${parts.minute}`}
@@ -39,6 +39,27 @@ function insertEntryAtDateEnd(entry){let insertAt=-1;for(let index=0;index<entri
 function save(){const a=cny.value.replace(/,/g,"").trim(),b=krw.value.replace(/,/g,"").trim(),hasA=a!=="",hasB=b!=="",amountError="请正确填写所花费的人民币或韩币";if(hasA&&!/^\d+(?:\.\d{1,2})?$/.test(a)){$("error").textContent=amountError;return}if(hasB&&!/^\d+$/.test(b)){$("error").textContent=amountError;return}if((hasA&&Number(a)<=0)||(hasB&&Number(b)<=0)||hasA===hasB){$("error").textContent=amountError;return}if(!date.value||!category.value||!payer.value){$("error").textContent="请选择日期、分类和承担";return}$("error").textContent="";insertEntryAtDateEnd({id:`${Date.now()}-${Math.random()}`,date:date.value,category:category.value,payer:payer.value,note:$("note").value.trim(),currency:hasA?"CNY":"KRW",amount:+(hasA?a:b),createdAt:Date.now(),order:entries.length});persist();cny.value=krw.value=date.value=category.value=payer.value=$("note").value="";$("note").resizeToContent?.();toast("已记录")}
 function show(id){dismissPrompts();document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.target===id))}
 function reorderExpense(sourceId,targetId,placeAfter=false){if(sourceId===targetId)return;const ordered=entries.filter(expenseIsVisible),from=ordered.findIndex(item=>item.id===sourceId);if(from<0)return;const[moved]=ordered.splice(from,1),target=ordered.findIndex(item=>item.id===targetId);if(target<0)return;ordered.splice(target+(placeAfter?1:0),0,moved);let cursor=0;entries=entries.map(item=>expenseIsVisible(item)?ordered[cursor++]:item);persist()}
+const expenseNoteDialog=$("expense-note-dialog"),expenseNoteForm=$("expense-note-form"),expenseNoteInput=$("expense-note");
+function openExpenseNote(id){
+  const entry=entries.find(item=>item.id===id);
+  if(!entry||expenseNoteDialog.open)return;
+  expenseNoteForm.dataset.entryId=id;
+  expenseNoteInput.value=entry.note??"";
+  expenseNoteDialog.showModal();
+  expenseNoteInput.focus();
+  expenseNoteInput.setSelectionRange(expenseNoteInput.value.length,expenseNoteInput.value.length);
+}
+expenseNoteForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  const entry=entries.find(item=>item.id===expenseNoteForm.dataset.entryId);
+  const note=expenseNoteInput.value.trim();
+  if(entry&&(entry.note??"")!==note){
+    entry.note=note;
+    persist();
+  }
+  expenseNoteDialog.close();
+});
+$("cancel-expense-note").addEventListener("click",()=>expenseNoteDialog.close());
 function restoreExpenseOrder(){entries=[...entries].sort((a,b)=>a.date.localeCompare(b.date));persist();toast("已复原")}
 window.reorderExpense=reorderExpense;
 async function exportData(){const filename=`记账备份_${shanghaiBackupStamp()}.json`,json=JSON.stringify({format:BACKUP_FORMAT,version:1,appVersion:APP_VERSION,exportedAt:new Date().toISOString(),entries},null,2),file=new File([json],filename,{type:"application/json"});try{if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:"记账备份",text:"记账备份文件",files:[file]});return}}catch(error){if(error?.name==="AbortError")return}const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}

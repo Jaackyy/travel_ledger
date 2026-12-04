@@ -1,5 +1,5 @@
-@font-face{font-family:"TravelKai";src:url("STKaiti.woff2?v=1.0.1") format("woff2");font-display:swap;font-style:normal;font-weight:400 700}
-@font-face{font-family:"TravelKaiCommon";src:url("STKaiti-common.woff2?v=1.0.1") format("woff2");font-display:swap;font-style:normal;font-weight:400;unicode-range:U+4E00-9FFF}
+@font-face{font-family:"TravelKai";src:url("STKaiti.woff2?v=1.0.0-r3") format("woff2");font-display:swap;font-style:normal;font-weight:400 700}
+@font-face{font-family:"TravelKaiCommon";src:url("STKaiti-common.woff2?v=1.0.0-r3") format("woff2");font-display:swap;font-style:normal;font-weight:400;unicode-range:U+4E00-9FFF}
 :root{font-family:"TravelKai","STKaiti","华文楷体","KaiTi","楷体",serif;color:#15171b;background:#f5f6f8;--red:#f05e52;--blue:#466cf0;--line:#e2e6ec}
 *{box-sizing:border-box;box-shadow:none!important}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f5f6f8;overscroll-behavior:none}body{position:fixed;inset:0}button,input,select{font:inherit}button{cursor:pointer}
 .app{position:relative;width:min(100%,560px);height:100dvh;margin:auto;overflow:hidden;background:#f5f6f8;box-shadow:0 0 42px #1f28371a}
@@ -74,7 +74,7 @@ nav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 .item-copy,.item-main,.person{
   font-family:"TravelKai","STKaiti","华文楷体","KaiTi","楷体",serif;
 }
-.form .note-input,.item-note{font-family:"TravelKai","TravelKaiCommon","Kaiti SC","STKaiti","华文楷体","KaiTi","楷体",serif}
+.form .note-input,.item-note,#expense-note{font-family:"TravelKai","TravelKaiCommon","Kaiti SC","STKaiti","华文楷体","KaiTi","楷体",serif}
 #stats .trend-column>span{font-size:.66rem;transform:translateY(2px)}
 #stats .cumulative-chart svg text{font-size:8.5px}
 #today{font-family:"TravelKai","STKaiti","华文楷体","KaiTi","楷体",serif}
@@ -147,6 +147,13 @@ nav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 
 /* Expense gestures: swipe is temporary; long-press drag has a clear insertion marker. */
 #expenses .item{-webkit-touch-callout:none}
+#expense-note-dialog{width:min(calc(100% - 44px),320px);padding:18px;border:0;border-radius:18px;color:#15171b;background:#fff}
+#expense-note-dialog::backdrop{background:#15171b55}
+#expense-note-form{display:grid;gap:12px}
+#expense-note{width:100%;min-width:0;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:9px;color:inherit;font-size:1rem}
+.note-actions{display:flex;justify-content:flex-end;gap:8px}
+.note-actions button{min-height:38px;padding:0 14px;border:0;border-radius:9px;color:inherit;background:#f0f2f5}
+.note-actions button[type=submit]{color:#fff;background:#17191e}
 #expenses .item.dragging{z-index:20;opacity:.96;background:#f0f2f5;transition:none}
 .expense-drop-indicator{position:fixed;z-index:80;height:2px;border-radius:2px;background:#17191e;pointer-events:none}
 .expense-drop-indicator[hidden]{display:none}
