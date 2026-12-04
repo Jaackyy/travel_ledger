@@ -33,11 +33,11 @@
 
 ## 版本规则
 
-- 当前正式版本为 `v1.0.6`。
+- 当前正式版本为 `v1.0.7`。
 - 每次用户可见的正式更新都递增补丁版本：`v1.0.1`、`v1.0.2`……
 - 每次发布必须同步更新：
   - `dist/app.js` 中的 `APP_VERSION`；
-  - `dist/index.html` 中标题旁的可见版本，按用户要求显示 `v1.0.0`；
+  - `dist/index.html` 中标题旁的可见版本，按用户要求显示 `v1.0.1`；
   - `dist/index.html` 的 CSS/JS/manifest/font/icon 查询版本；
   - `dist/sw.js` 的缓存名称及资源查询版本；
   - `README.md` 的当前正式版本。
