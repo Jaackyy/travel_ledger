@@ -1,5 +1,5 @@
-const CACHE="travel-ledger-pwa-v1.0.5";
-const ASSETS=["./","index.html","styles.css?v=1.0.5","app.js?v=1.0.5","ui.js?v=1.0.5","STKaiti.woff2?v=1.0.5","STKaiti-common.woff2?v=1.0.5","manifest.webmanifest?v=1.0.5","icons/icon.svg?v=1.0.5","icons/apple-touch-icon.png?v=1.0.5","icons/icon-192.png?v=1.0.5","icons/icon-512.png?v=1.0.5"];
+const CACHE="travel-ledger-pwa-v1.0.6";
+const ASSETS=["./","index.html","styles.css?v=1.0.6","app.js?v=1.0.6","ui.js?v=1.0.6","STKaiti.woff2?v=1.0.6","STKaiti-common.woff2?v=1.0.6","manifest.webmanifest?v=1.0.6","icons/icon.svg?v=1.0.6","icons/apple-touch-icon.png?v=1.0.6","icons/icon-192.png?v=1.0.6","icons/icon-512.png?v=1.0.6"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
@@ -24,6 +24,8 @@ self.addEventListener("fetch",event=>{
   if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin)return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
+    const cached=await cache.match(request);
+    if(cached)return cached;
     if(request.mode==="navigate"){
       try{
         const response=await fetch(request,{cache:"no-cache"});
@@ -31,8 +33,6 @@ self.addEventListener("fetch",event=>{
       }catch{}
       return (await cache.match("index.html"))||Response.error();
     }
-    const cached=await cache.match(request);
-    if(cached)return cached;
     return fetch(request);
   })());
 });
