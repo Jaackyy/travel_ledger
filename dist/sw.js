@@ -1,6 +1,6 @@
-const CACHE="travel-ledger-pwa-v0.0.1";
-const SHELL=["./","index.html","styles.css?v=0.0.1","app.js?v=0.0.1","ui.js?v=0.0.1"];
-const OPTIONAL=["STKaiti.woff2?v=0.0.1","STKaiti-common.woff2?v=0.0.1","manifest.webmanifest?v=0.0.1","icons/icon.svg?v=0.0.1","icons/apple-touch-icon.png?v=0.0.1","icons/icon-192.png?v=0.0.1","icons/icon-512.png?v=0.0.1"];
+const CACHE="travel-ledger-pwa-v1.0.0-release";
+const SHELL=["./","index.html","styles.css?v=1.0.0-release","app.js?v=1.0.0-release","ui.js?v=1.0.0-release"];
+const OPTIONAL=["STKaiti.woff2?v=1.0.0-release","STKaiti-common.woff2?v=1.0.0-release","manifest.webmanifest?v=1.0.0-release","icons/icon.svg?v=1.0.0-release","icons/apple-touch-icon.png?v=1.0.0-release","icons/icon-192.png?v=1.0.0-release","icons/icon-512.png?v=1.0.0-release"];
 const assetUrls=new Set([...SHELL,...OPTIONAL].map(path=>new URL(path,self.registration.scope).href));
 // Let an update wait until the pages using the previous worker have closed.
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:"reload"}))))));
