@@ -1,4 +1,4 @@
-const APP_VERSION="1.0.3",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
+const APP_VERSION="1.0.4",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
 let entries=load(),statsCurrency="KRW",expenseCurrency="ALL",expenseDate="ALL";
 const $=id=>document.getElementById(id),cny=$("cny"),krw=$("krw"),date=$("date"),category=$("category"),payer=$("payer");
 function shanghaiBackupStamp(d=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).filter(part=>part.type!=="literal").map(part=>[part.type,part.value]));return `${parts.year}${parts.month}${parts.day}_${parts.hour}${parts.minute}`}
@@ -81,4 +81,38 @@ async function exportData(){const filename=`记账备份_${shanghaiBackupStamp()
 function validBackupEntry(item){return item&&typeof item==="object"&&typeof item.id==="string"&&item.id.length>0&&/^\d{4}-\d{2}-\d{2}$/.test(item.date)&&typeof item.category==="string"&&item.category.length>0&&[...PEOPLE,"平摊"].includes(item.payer)&&typeof item.note==="string"&&["CNY","KRW"].includes(item.currency)&&Number.isFinite(item.amount)&&item.amount>0&&Number.isFinite(item.createdAt)}
 async function importData(file){try{const backup=JSON.parse(await file.text());if(![BACKUP_FORMAT,LEGACY_BACKUP_FORMAT].includes(backup?.format)||backup?.version!==1||!Array.isArray(backup.entries)||!backup.entries.every(validBackupEntry))throw 0;if(!confirm(`导入会覆盖当前记录，恢复备份中的 ${backup.entries.length} 条记录。是否继续？`))return;entries=prepareEntries(backup.entries.map(item=>({...item})));persist();toast("已导入")}catch{toast("这不是有效的记账备份")}finally{$("import-file").value=""}}
 const now=new Date(),week=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
-$("today").textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 · ${week[now.getDay()]}`;date.value="";cny.addEventListener("input",()=>formatAmountInput(cny,true));krw.addEventListener("input",()=>formatAmountInput(krw,false));$("save").onclick=save;document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.target));$("list").onclick=e=>{const id=e.target.dataset.delete;if(!id)return;entries=entries.filter(x=>x.id!==id);persist();toast("已删除")};$("expense-currency-filter").addEventListener("change",event=>{expenseCurrency=event.target.value;render()});$("expense-date-filter").addEventListener("change",event=>{expenseDate=event.target.value;render()});$("restore-expenses").onclick=restoreExpenseOrder;const clearExpenses=$("clear-expenses");clearExpenses.onclick=()=>{if(clearExpenses.dataset.confirming!=="true"){clearExpenses.dataset.confirming="true";clearExpenses.textContent="确认";clearExpenses.classList.add("confirming");return}entries=[];persist();clearExpenses.dataset.confirming="false";clearExpenses.textContent="清空";clearExpenses.classList.remove("confirming");toast("已清空")};document.querySelectorAll("[data-stats-currency]").forEach(button=>button.onclick=()=>{statsCurrency=button.dataset.statsCurrency;document.querySelectorAll("[data-stats-currency]").forEach(item=>item.classList.toggle("active",item===button));renderStats()});$("export-data").onclick=exportData;$("import-data").onclick=()=>$("import-file").click();$("import-file").addEventListener("change",event=>{const file=event.target.files?.[0];if(file)importData(file)});if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(registration=>registration.update()));render();
+$("today").textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 · ${week[now.getDay()]}`;date.value="";cny.addEventListener("input",()=>formatAmountInput(cny,true));krw.addEventListener("input",()=>formatAmountInput(krw,false));$("save").onclick=save;document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.target));$("list").onclick=e=>{const id=e.target.dataset.delete;if(!id)return;entries=entries.filter(x=>x.id!==id);persist();toast("已删除")};$("expense-currency-filter").addEventListener("change",event=>{expenseCurrency=event.target.value;render()});$("expense-date-filter").addEventListener("change",event=>{expenseDate=event.target.value;render()});$("restore-expenses").onclick=restoreExpenseOrder;const clearExpenses=$("clear-expenses");clearExpenses.onclick=()=>{if(clearExpenses.dataset.confirming!=="true"){clearExpenses.dataset.confirming="true";clearExpenses.textContent="确认";clearExpenses.classList.add("confirming");return}entries=[];persist();clearExpenses.dataset.confirming="false";clearExpenses.textContent="清空";clearExpenses.classList.remove("confirming");toast("已清空")};document.querySelectorAll("[data-stats-currency]").forEach(button=>button.onclick=()=>{statsCurrency=button.dataset.statsCurrency;document.querySelectorAll("[data-stats-currency]").forEach(item=>item.classList.toggle("active",item===button));renderStats()});$("export-data").onclick=exportData;$("import-data").onclick=()=>$("import-file").click();$("import-file").addEventListener("change",event=>{const file=event.target.files?.[0];if(file)importData(file)});render();
+if("serviceWorker" in navigator)setupAppUpdates();
+
+function setupAppUpdates(){
+  const workers=navigator.serviceWorker;
+  let registration;
+  let controller=workers.controller;
+  let refreshPending=false;
+
+  function refreshIfReady(){
+    if(!refreshPending||document.hidden)return;
+    if([cny,krw,date,category,payer,$("note")].some(field=>field.value)||$("list").querySelector(".expense-note-input"))return;
+    location.reload();
+  }
+
+  function checkForUpdate(){
+    if(document.hidden)return;
+    refreshIfReady();
+    registration?.update().catch(()=>{});
+  }
+
+  workers.addEventListener("controllerchange",()=>{
+    if(controller&&workers.controller&&controller!==workers.controller)refreshPending=true;
+    controller=workers.controller;
+    refreshIfReady();
+  });
+  window.addEventListener("load",async()=>{
+    try{
+      registration=await workers.register("sw.js",{updateViaCache:"none"});
+      checkForUpdate();
+    }catch{}
+  });
+  document.addEventListener("visibilitychange",checkForUpdate);
+  window.addEventListener("online",checkForUpdate);
+}
