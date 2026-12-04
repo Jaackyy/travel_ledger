@@ -1,5 +1,5 @@
-const CACHE="travel-ledger-pwa-v1.0.4";
-const ASSETS=["./","index.html","styles.css?v=1.0.4","app.js?v=1.0.4","ui.js?v=1.0.4","STKaiti.woff2?v=1.0.4","STKaiti-common.woff2?v=1.0.4","manifest.webmanifest?v=1.0.4","icons/icon.svg?v=1.0.4","icons/apple-touch-icon.png?v=1.0.4","icons/icon-192.png?v=1.0.4","icons/icon-512.png?v=1.0.4"];
+const CACHE="travel-ledger-pwa-v1.0.5";
+const ASSETS=["./","index.html","styles.css?v=1.0.5","app.js?v=1.0.5","ui.js?v=1.0.5","STKaiti.woff2?v=1.0.5","STKaiti-common.woff2?v=1.0.5","manifest.webmanifest?v=1.0.5","icons/icon.svg?v=1.0.5","icons/apple-touch-icon.png?v=1.0.5","icons/icon-192.png?v=1.0.5","icons/icon-512.png?v=1.0.5"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
