@@ -1,4 +1,4 @@
-const APP_VERSION="1.0.0",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
+const APP_VERSION="1.0.1",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
 let entries=load(),statsCurrency="KRW",expenseCurrency="ALL",expenseDate="ALL";
 const $=id=>document.getElementById(id),cny=$("cny"),krw=$("krw"),date=$("date"),category=$("category"),payer=$("payer");
 function shanghaiBackupStamp(d=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).filter(part=>part.type!=="literal").map(part=>[part.type,part.value]));return `${parts.year}${parts.month}${parts.day}_${parts.hour}${parts.minute}`}
@@ -88,25 +88,22 @@ if("serviceWorker" in navigator)setupAppUpdates();
 
 function setupAppUpdates(){
   const workers=navigator.serviceWorker;
+  const restartNotice=$("restart-notice");
   let registration;
-  let announcedWorker;
 
-  function announceWaitingUpdate(){
-    const waiting=registration?.waiting;
-    if(!waiting||waiting===announcedWorker||!workers.controller||document.hidden)return;
-    announcedWorker=waiting;
-    toast("新版已就绪，关闭后重开");
+  function showWaitingUpdate(){
+    if(registration?.waiting&&workers.controller)restartNotice.hidden=false;
   }
 
   function watchUpdate(){
-    registration.installing?.addEventListener("statechange",announceWaitingUpdate);
-    announceWaitingUpdate();
+    registration.installing?.addEventListener("statechange",showWaitingUpdate);
+    showWaitingUpdate();
   }
 
   function checkForUpdate(){
     if(document.hidden)return;
-    announceWaitingUpdate();
-    registration?.update().then(announceWaitingUpdate).catch(()=>{});
+    showWaitingUpdate();
+    registration?.update().then(showWaitingUpdate).catch(()=>{});
   }
 
   workers.register("sw.js",{updateViaCache:"none"}).then(async result=>{
