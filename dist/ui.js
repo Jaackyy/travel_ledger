@@ -165,15 +165,18 @@
     }
   }
 
-  function handleExpenseTap(item, x, y) {
+  function handleExpenseTap(item, x, y, event) {
     const time = performance.now();
     const isDoubleTap = previousTap?.item === item && time - previousTap.time <= 350
       && Math.hypot(x - previousTap.x, y - previousTap.y) <= 24;
     previousTap = isDoubleTap ? null : { item, time, x, y };
-    if (isDoubleTap) openExpenseNote(item.dataset.entryId);
+    if (isDoubleTap) {
+      event.preventDefault();
+      editExpenseNote(item);
+    }
   }
 
-  function finishGesture(x, y) {
+  function finishGesture(x, y, event) {
     const item = gestureItem;
     const target = dragTarget;
     const after = dropAfter;
@@ -193,20 +196,20 @@
     if (dx < -32 && Math.abs(dx) > Math.abs(dy)) item.classList.add("revealed");
     if (dx > 32) item.classList.remove("revealed");
     resetGesture();
-    if (isTap) handleExpenseTap(item, x, y);
+    if (isTap) handleExpenseTap(item, x, y, event);
     else previousTap = null;
   }
 
   expenseList.addEventListener("dblclick", (event) => {
-    if (event.sourceCapabilities?.firesTouchEvents || event.target.closest(".delete")) return;
+    if (event.sourceCapabilities?.firesTouchEvents || event.target.closest(".delete, .expense-note-input")) return;
     const item = event.target.closest(".item:not(.revealed)");
-    if (item) openExpenseNote(item.dataset.entryId);
+    if (item) editExpenseNote(item);
   });
 
   expenseList.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "touch") return;
     const item = event.target.closest(".item");
-    if (!item || event.target.closest(".delete")) return;
+    if (!item || event.target.closest(".delete, .expense-note-input")) return;
     startGesture(item, event.pointerId, event.clientX, event.clientY, "pointer");
   });
 
@@ -217,7 +220,7 @@
 
   expenseList.addEventListener("pointerup", (event) => {
     if (event.pointerType === "touch" || gestureMode !== "pointer" || !gestureItem || event.pointerId !== gesturePointerId) return;
-    finishGesture(event.clientX, event.clientY);
+    finishGesture(event.clientX, event.clientY, event);
   });
 
   expenseList.addEventListener("pointercancel", (event) => {
@@ -226,7 +229,7 @@
 
   expenseList.addEventListener("touchstart", (event) => {
     const item = event.target.closest(".item");
-    if (event.touches.length !== 1 || !item || event.target.closest(".delete")) {
+    if (event.touches.length !== 1 || !item || event.target.closest(".delete, .expense-note-input")) {
       previousTap = null;
       if (gestureMode === "touch") resetGesture();
       return;
@@ -244,12 +247,12 @@
   expenseList.addEventListener("touchend", (event) => {
     if (gestureMode !== "touch" || !gestureItem) return;
     const touch = [...event.changedTouches].find((item) => item.identifier === gesturePointerId);
-    if (touch) finishGesture(touch.clientX, touch.clientY);
+    if (touch) finishGesture(touch.clientX, touch.clientY, event);
     else {
       previousTap = null;
       resetGesture();
     }
-  });
+  }, { passive: false });
 
   expenseList.addEventListener("touchcancel", () => {
     previousTap = null;
@@ -260,9 +263,11 @@
     closeRevealed();
   }, { passive: true });
   expenseList.addEventListener("contextmenu", (event) => {
-    if (event.target.closest(".item")) event.preventDefault();
+    if (event.target.closest(".item") && !event.target.closest(".expense-note-input")) event.preventDefault();
   });
   document.addEventListener("pointerdown", (event) => {
+    const activeElement = document.activeElement;
+    if (activeElement?.matches(".expense-note-input") && event.target !== activeElement) activeElement.blur();
     const clearExpenses = document.getElementById("clear-expenses");
     if (!event.target.closest("#clear-expenses") && clearExpenses.dataset.confirming === "true") {
       clearExpenses.dataset.confirming = "false";
