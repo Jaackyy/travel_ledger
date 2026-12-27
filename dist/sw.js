@@ -1,9 +1,15 @@
-const CACHE="travel-ledger-pwa-v1.0.3-release";
-const SHELL=["./","index.html","styles.css?v=1.0.3-release","app.js?v=1.0.3-release","ui.js?v=1.0.3-release","STKaiti.woff2?v=1.0.3-release"];
-const OPTIONAL=["STKaiti-common.woff2?v=1.0.3-release","manifest.webmanifest?v=1.0.3-release","icons/icon.svg?v=1.0.3-release","icons/apple-touch-icon.png?v=1.0.3-release","icons/icon-192.png?v=1.0.3-release","icons/icon-512.png?v=1.0.3-release"];
+const CACHE="travel-ledger-pwa-v1.0.4-release";
+const SHELL=["./","index.html","styles.css?v=1.0.4-release","app.js?v=1.0.4-release","ui.js?v=1.0.4-release","STKaiti.woff2?v=1.0.4-release"];
+const commonFont="STKaiti-common.woff2?v=1.0.4-release";
+const OPTIONAL=[commonFont,"manifest.webmanifest?v=1.0.4-release","icons/icon.svg?v=1.0.4-release","icons/apple-touch-icon.png?v=1.0.4-release","icons/icon-192.png?v=1.0.4-release","icons/icon-512.png?v=1.0.4-release"];
 const assetUrls=new Set([...SHELL,...OPTIONAL].map(path=>new URL(path,self.registration.scope).href));
 // Let an update wait until the pages using the previous worker have closed.
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:"reload"}))))));
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(SHELL.map(path=>new Request(path,{cache:"reload"})));
+  // Prepare note glyphs before an offline restart. Retry via the optional cache if unavailable.
+  await cache.add(commonFont).catch(()=>{});
+})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
   const oldCaches=keys.filter(key=>key!==CACHE&&/^(?:trip|travel)-ledger-pwa-v/.test(key));
