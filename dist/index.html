@@ -8,16 +8,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="记账">
   <title>记账</title>
-  <link rel="manifest" href="manifest.webmanifest?v=1.0.1-release">
-  <link rel="icon" href="icons/icon.svg?v=1.0.1-release">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.0.1-release">
-  <link rel="preload" href="STKaiti.woff2?v=1.0.1-release" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=1.0.1-release">
+  <link rel="manifest" href="manifest.webmanifest?v=1.0.2-release">
+  <link rel="icon" href="icons/icon.svg?v=1.0.2-release">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.0.2-release">
+  <link rel="preload" href="STKaiti.woff2?v=1.0.2-release" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=1.0.2-release">
 </head>
 <body>
 <main class="app">
   <section class="screen active" id="ledger">
-    <header><p id="today"></p><div class="title-version"><h1>记账</h1><span class="app-version">v1.0.1</span></div></header>
+    <header><p id="today"></p><div class="title-version"><h1>记账</h1><span class="app-version">v1.0.2</span></div></header>
     <div class="currencies">
       <label class="money krw"><span><b>韩币</b><small>KRW</small></span><em>₩ <input id="krw" type="text" inputmode="numeric"></em></label>
       <label class="money cny"><span><b>人民币</b><small>CNY</small></span><em>¥ <input id="cny" type="text" inputmode="decimal"></em></label>
@@ -48,8 +48,24 @@
   </section>
   <nav><button class="active" data-target="ledger">记账</button><button data-target="expenses">开销</button><button data-target="stats">统计</button></nav>
 </main>
+<dialog id="expense-editor" aria-labelledby="edit-heading">
+  <form id="edit-form">
+    <h2 id="edit-heading">修改开销</h2>
+    <label>韩币 ₩<input name="krw" inputmode="numeric" autocomplete="off"></label>
+    <label>人民币 ¥<input name="cny" inputmode="decimal" autocomplete="off"></label>
+    <label>日期<select name="date"></select></label>
+    <label>分类<select name="category"></select></label>
+    <label>承担<select name="payer"></select></label>
+    <label>备注<input name="note" maxlength="64" autocomplete="off" placeholder="选填"></label>
+    <p class="error" role="alert"></p>
+    <div class="edit-buttons">
+      <button type="button" id="edit-cancel">取消</button>
+      <button type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast show restart-notice" id="restart-notice" role="status" hidden>请重启程序</div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=1.0.1-release" defer></script>
-<script src="ui.js?v=1.0.1-release" defer></script>
+<script src="app.js?v=1.0.2-release" defer></script>
+<script src="ui.js?v=1.0.2-release" defer></script>
 </body></html>

@@ -1,4 +1,4 @@
-const APP_VERSION="1.0.1",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
+const APP_VERSION="1.0.2",KEY="travel-ledger-v1",LEGACY_KEY="trip-ledger-v1",BACKUP_FORMAT="travel-ledger-backup",LEGACY_BACKUP_FORMAT="trip-ledger-backup",PEOPLE=["黄思杰","夏念顺"],CATS=["餐饮","交通","娱乐","购物","机票","酒店","其他"],CATEGORY_ALIASES={"饮食":"餐饮","门票":"娱乐","住宿":"酒店"};
 let entries=load(),statsCurrency="KRW",expenseCurrency="ALL",expenseDate="ALL";
 const $=id=>document.getElementById(id),cny=$("cny"),krw=$("krw"),date=$("date"),category=$("category"),payer=$("payer");
 function shanghaiBackupStamp(d=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).filter(part=>part.type!=="literal").map(part=>[part.type,part.value]));return `${parts.year}${parts.month}${parts.day}_${parts.hour}${parts.minute}`}
@@ -32,12 +32,85 @@ function renderStats(){
 }
 function travelDay(value){const parts=String(value||"").split("-").map(Number);return parts.length===3?`${parts[1]}/${parts[2]}`:""}
 function expenseIsVisible(item){return(expenseCurrency==="ALL"||item.currency===expenseCurrency)&&(expenseDate==="ALL"||travelDay(item.date)===travelDay(expenseDate))}
-function render(){const s=summary();$("summary").innerHTML=s;const sorted=[...entries].sort((a,b)=>a.order-b.order),visible=sorted.filter(expenseIsVisible);$("count").textContent=`${visible.length} 笔`;$("empty").style.display=visible.length?"none":"block";$("list").innerHTML=visible.map(e=>{const[,m,d]=e.date.split("-");const payerClass=e.payer==="平摊"?"shared":"";return `<article class="item" data-entry-id="${esc(e.id)}"><div class="item-date">${+m}/${+d}</div><div class="item-main"><span class="item-copy"><b>${esc(e.category||"未分类")}</b><small class="${payerClass}">${esc(e.payer)}</small></span><span class="item-note">${esc(e.note??"")}</span></div><div class="amount ${e.currency==="CNY"?"cny-text":"krw-text"}">${money(e.currency,e.amount)}</div><button class="delete" data-delete="${esc(e.id)}">删除</button></article>`}).join("");renderStats()}
+function render(){const s=summary();$("summary").innerHTML=s;const sorted=[...entries].sort((a,b)=>a.order-b.order),visible=sorted.filter(expenseIsVisible);$("count").textContent=`${visible.length} 笔`;$("empty").style.display=visible.length?"none":"block";$("list").innerHTML=visible.map(e=>{const[,m,d]=e.date.split("-");const payerClass=e.payer==="平摊"?"shared":"";return `<article class="item" data-entry-id="${esc(e.id)}"><div class="item-date">${+m}/${+d}</div><div class="item-main"><span class="item-copy"><b>${esc(e.category||"未分类")}</b><small class="${payerClass}">${esc(e.payer)}</small></span><span class="item-note">${esc(e.note??"")}</span></div><div class="amount ${e.currency==="CNY"?"cny-text":"krw-text"}">${money(e.currency,e.amount)}</div><div class="item-actions"><button class="edit" data-edit="${esc(e.id)}">修改</button><button class="delete" data-delete="${esc(e.id)}">删除</button></div></article>`}).join("");renderStats()}
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3000)}
 function dismissPrompts(){const t=$("toast");clearTimeout(toast.t);t.classList.remove("show");t.textContent="";$("error").textContent="";const clearExpenses=$("clear-expenses");clearExpenses.dataset.confirming="false";clearExpenses.textContent="清空";clearExpenses.classList.remove("confirming")}
 function formatAmountInput(input,allowDecimal){let value=input.value.replace(/,/g,"").replace(allowDecimal?/[^\d.]/g:/\D/g,"");if(allowDecimal){const dot=value.indexOf(".");if(dot>=0)value=value.slice(0,dot+1)+value.slice(dot+1).replace(/\./g,"").slice(0,2)}let[whole="",fraction]=value.split(".");whole=whole.replace(/^0+(?=\d)/,"");if(whole)whole=whole.replace(/\B(?=(\d{3})+(?!\d))/g,",");input.value=whole+(fraction!==undefined?`.${fraction}`:"")}
 function insertEntryAtDateEnd(entry){let insertAt=-1;for(let index=0;index<entries.length;index++)if(entries[index].date===entry.date)insertAt=index+1;if(insertAt<0){const nextDateIndex=entries.findIndex(item=>item.date>entry.date);insertAt=nextDateIndex<0?entries.length:nextDateIndex}entries.splice(insertAt,0,entry)}
-function save(){const a=cny.value.replace(/,/g,"").trim(),b=krw.value.replace(/,/g,"").trim(),hasA=a!=="",hasB=b!=="",amountError="请正确填写所花费的人民币或韩币";if(hasA&&!/^\d+(?:\.\d{1,2})?$/.test(a)){$("error").textContent=amountError;return}if(hasB&&!/^\d+$/.test(b)){$("error").textContent=amountError;return}if((hasA&&Number(a)<=0)||(hasB&&Number(b)<=0)||hasA===hasB){$("error").textContent=amountError;return}if(!date.value||!category.value||!payer.value){$("error").textContent="请选择日期、分类和承担";return}$("error").textContent="";insertEntryAtDateEnd({id:`${Date.now()}-${Math.random()}`,date:date.value,category:category.value,payer:payer.value,note:$("note").value.trim(),currency:hasA?"CNY":"KRW",amount:+(hasA?a:b),createdAt:Date.now(),order:entries.length});persist();cny.value=krw.value=date.value=category.value=payer.value=$("note").value="";$("note").resizeToContent?.();toast("已记录")}
+function readExpense(fields,error){
+  const yuan=fields.cny.value.replace(/,/g,"").trim();
+  const won=fields.krw.value.replace(/,/g,"").trim();
+  const amount=Number(yuan||won);
+  if(Boolean(yuan)===Boolean(won)||!Number.isFinite(amount)||amount<=0||
+    (yuan&&!/^\d+(?:\.\d{1,2})?$/.test(yuan))||(won&&!/^\d+$/.test(won))){
+    error.textContent="请正确填写所花费的人民币或韩币";
+    return;
+  }
+  if(!fields.date.value||!fields.category.value||!fields.payer.value){
+    error.textContent="请选择日期、分类和承担";
+    return;
+  }
+  error.textContent="";
+  return {
+    date:fields.date.value,category:fields.category.value,payer:fields.payer.value,
+    note:fields.note.value.trim(),currency:yuan?"CNY":"KRW",amount
+  };
+}
+function save(){
+  const expense=readExpense({cny,krw,date,category,payer,note:$("note")},$("error"));
+  if(!expense)return;
+  insertEntryAtDateEnd({...expense,id:`${Date.now()}-${Math.random()}`,createdAt:Date.now(),order:entries.length});
+  persist();
+  cny.value=krw.value=date.value=category.value=payer.value=$("note").value="";
+  $("note").resizeToContent?.();
+  toast("已记录");
+}
+
+const editor=$("expense-editor"),editForm=$("edit-form"),editFields=editForm.elements;
+const editError=editForm.querySelector(".error");
+let editingId;
+function openEditor(id){
+  const entry=entries.find(item=>item.id===id);
+  if(!entry||editor.open)return;
+  editingId=id;
+  editError.textContent="";
+  for(const key of ["date","category","payer"]){
+    const select=editFields[key];
+    select.replaceChildren();
+    for(const button of $(key).parentElement.querySelectorAll("[data-value]")){
+      select.add(new Option(button.textContent,button.dataset.value));
+    }
+    select.value=entry[key];
+    if(select.selectedIndex<0)select.add(new Option(entry[key],entry[key],false,true));
+  }
+  editFields.note.value=entry.note??"";
+  editFields.cny.value=entry.currency==="CNY"?grouped(entry.amount,2):"";
+  editFields.krw.value=entry.currency==="KRW"?grouped(entry.amount):"";
+  editor.showModal();
+}
+$("edit-cancel").onclick=()=>editor.close();
+editForm.addEventListener("input",event=>{
+  const field=event.target;
+  if(field!==editFields.cny&&field!==editFields.krw)return;
+  formatAmountInput(field,field===editFields.cny);
+  if(field.value)editFields[field===editFields.cny?"krw":"cny"].value="";
+});
+editForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  const changes=readExpense(editFields,editError);
+  if(!changes)return;
+  const index=entries.findIndex(item=>item.id===editingId);
+  if(index<0)return;
+  const updated={...entries[index],...changes};
+  if(updated.date===entries[index].date)entries[index]=updated;
+  else{
+    entries.splice(index,1);
+    insertEntryAtDateEnd(updated);
+  }
+  persist();
+  editor.close();
+  toast("已修改");
+});
 function show(id){if(id!=="expenses")$("list").querySelector(".expense-note-input")?.blur();dismissPrompts();document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.target===id))}
 function reorderExpense(sourceId,targetId,placeAfter=false){if(sourceId===targetId)return;const ordered=entries.filter(expenseIsVisible),from=ordered.findIndex(item=>item.id===sourceId);if(from<0)return;const[moved]=ordered.splice(from,1),target=ordered.findIndex(item=>item.id===targetId);if(target<0)return;ordered.splice(target+(placeAfter?1:0),0,moved);let cursor=0;entries=entries.map(item=>expenseIsVisible(item)?ordered[cursor++]:item);persist()}
 function editExpenseNote(item){
@@ -83,7 +156,7 @@ async function exportData(){const filename=`记账备份_${shanghaiBackupStamp()
 function validBackupEntry(item){return item&&typeof item==="object"&&typeof item.id==="string"&&item.id.length>0&&/^\d{4}-\d{2}-\d{2}$/.test(item.date)&&typeof item.category==="string"&&item.category.length>0&&[...PEOPLE,"平摊"].includes(item.payer)&&typeof item.note==="string"&&["CNY","KRW"].includes(item.currency)&&Number.isFinite(item.amount)&&item.amount>0&&Number.isFinite(item.createdAt)}
 async function importData(file){try{const backup=JSON.parse(await file.text());if(![BACKUP_FORMAT,LEGACY_BACKUP_FORMAT].includes(backup?.format)||backup?.version!==1||!Array.isArray(backup.entries)||!backup.entries.every(validBackupEntry))throw 0;if(!confirm(`导入会覆盖当前记录，恢复备份中的 ${backup.entries.length} 条记录。是否继续？`))return;entries=prepareEntries(backup.entries.map(item=>({...item})));persist();toast("已导入")}catch{toast("这不是有效的记账备份")}finally{$("import-file").value=""}}
 const now=new Date(),week=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
-$("today").textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 · ${week[now.getDay()]}`;date.value="";cny.addEventListener("input",()=>formatAmountInput(cny,true));krw.addEventListener("input",()=>formatAmountInput(krw,false));$("save").onclick=save;document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.target));$("list").onclick=e=>{const id=e.target.dataset.delete;if(!id)return;entries=entries.filter(x=>x.id!==id);persist();toast("已删除")};$("expense-currency-filter").addEventListener("change",event=>{expenseCurrency=event.target.value;render()});$("expense-date-filter").addEventListener("change",event=>{expenseDate=event.target.value;render()});$("restore-expenses").onclick=restoreExpenseOrder;const clearExpenses=$("clear-expenses");clearExpenses.onclick=()=>{if(clearExpenses.dataset.confirming!=="true"){clearExpenses.dataset.confirming="true";clearExpenses.textContent="确认";clearExpenses.classList.add("confirming");return}entries=[];persist();clearExpenses.dataset.confirming="false";clearExpenses.textContent="清空";clearExpenses.classList.remove("confirming");toast("已清空")};document.querySelectorAll("[data-stats-currency]").forEach(button=>button.onclick=()=>{statsCurrency=button.dataset.statsCurrency;document.querySelectorAll("[data-stats-currency]").forEach(item=>item.classList.toggle("active",item===button));renderStats()});$("export-data").onclick=exportData;$("import-data").onclick=()=>$("import-file").click();$("import-file").addEventListener("change",event=>{const file=event.target.files?.[0];if(file)importData(file)});render();
+$("today").textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 · ${week[now.getDay()]}`;date.value="";cny.addEventListener("input",()=>formatAmountInput(cny,true));krw.addEventListener("input",()=>formatAmountInput(krw,false));$("save").onclick=save;document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.target));$("list").onclick=e=>{if(e.target.dataset.edit)return openEditor(e.target.dataset.edit);const id=e.target.dataset.delete;if(!id)return;entries=entries.filter(x=>x.id!==id);persist();toast("已删除")};$("expense-currency-filter").addEventListener("change",event=>{expenseCurrency=event.target.value;render()});$("expense-date-filter").addEventListener("change",event=>{expenseDate=event.target.value;render()});$("restore-expenses").onclick=restoreExpenseOrder;const clearExpenses=$("clear-expenses");clearExpenses.onclick=()=>{if(clearExpenses.dataset.confirming!=="true"){clearExpenses.dataset.confirming="true";clearExpenses.textContent="确认";clearExpenses.classList.add("confirming");return}entries=[];persist();clearExpenses.dataset.confirming="false";clearExpenses.textContent="清空";clearExpenses.classList.remove("confirming");toast("已清空")};document.querySelectorAll("[data-stats-currency]").forEach(button=>button.onclick=()=>{statsCurrency=button.dataset.statsCurrency;document.querySelectorAll("[data-stats-currency]").forEach(item=>item.classList.toggle("active",item===button));renderStats()});$("export-data").onclick=exportData;$("import-data").onclick=()=>$("import-file").click();$("import-file").addEventListener("change",event=>{const file=event.target.files?.[0];if(file)importData(file)});render();
 if("serviceWorker" in navigator)setupAppUpdates();
 
 function setupAppUpdates(){

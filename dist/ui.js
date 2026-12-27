@@ -132,6 +132,9 @@
       if (Math.hypot(dx, dy) > 8) {
         clearTimeout(longPressTimer);
         longPressTimer = null;
+        if (gestureMode === "touch" && Math.abs(dx) > Math.abs(dy) && event.cancelable) {
+          event.preventDefault();
+        }
       }
       return;
     }
@@ -201,7 +204,7 @@
   }
 
   expenseList.addEventListener("dblclick", (event) => {
-    if (event.sourceCapabilities?.firesTouchEvents || event.target.closest(".delete, .expense-note-input")) return;
+    if (event.sourceCapabilities?.firesTouchEvents || event.target.closest(".item-actions, .expense-note-input")) return;
     const item = event.target.closest(".item:not(.revealed)");
     if (item) editExpenseNote(item);
   });
@@ -209,7 +212,7 @@
   expenseList.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "touch") return;
     const item = event.target.closest(".item");
-    if (!item || event.target.closest(".delete, .expense-note-input")) return;
+    if (!item || event.target.closest(".item-actions, .expense-note-input")) return;
     startGesture(item, event.pointerId, event.clientX, event.clientY, "pointer");
   });
 
@@ -229,7 +232,7 @@
 
   expenseList.addEventListener("touchstart", (event) => {
     const item = event.target.closest(".item");
-    if (event.touches.length !== 1 || !item || event.target.closest(".delete, .expense-note-input")) {
+    if (event.touches.length !== 1 || !item || event.target.closest(".item-actions, .expense-note-input")) {
       previousTap = null;
       if (gestureMode === "touch") resetGesture();
       return;
@@ -283,6 +286,6 @@
       clearExpenses.textContent = "清空";
       clearExpenses.classList.remove("confirming");
     }
-    if (!event.target.closest(".item.revealed")) closeRevealed();
+    if (event.target.closest(".item-actions") || !event.target.closest(".item.revealed")) closeRevealed();
   });
 })();
